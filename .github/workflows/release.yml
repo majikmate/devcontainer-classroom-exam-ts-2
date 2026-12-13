@@ -1,0 +1,65 @@
+# SPDX-License-Identifier: MIT
+# © 2026 Hannes Stauss (scalarion@nimblescape.com)
+# Licensed under the MIT License. See LICENSE in the repository root for details.
+
+# Builds, tests and releases ghcr.io/majikmate/devcontainer-classroom-exam-ts.
+# The logic is in the shared workflow of devcontainer-core:
+# https://github.com/majikmate/devcontainer-core/blob/main/.github/workflows/devcontainer-image.yml
+name: Release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  # Nightly check at 23:47 UTC (01:47 CEST), 90 minutes after devcontainer-core
+  # (22:17 UTC): a new core image or a new Node.js or ts release leads to a
+  # new release
+  schedule:
+    - cron: "47 23 * * *"
+  # Manual check ("Run workflow"): first brings devcontainer-core up to date
+  # (option upstream), then runs the same check as the nightly run
+  workflow_dispatch:
+    inputs:
+      upstream:
+        description: First update the upstream images (run the Release workflow of devcontainer-core and wait for it)
+        type: boolean
+        default: true
+      force:
+        description: Release a new version even if no input changed
+        type: boolean
+        default: false
+      bump:
+        description: Version step
+        type: choice
+        options: [auto, patch, minor, major]
+        default: auto
+
+# One release at a time; pull requests cancel their older runs
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || 'release' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  image:
+    uses: majikmate/devcontainer-core/.github/workflows/devcontainer-image.yml@main
+    permissions:
+      contents: write
+      packages: write
+      actions: write
+    # GitHub App that starts the Release workflow of devcontainer-core (manual chain build)
+    secrets:
+      app-client-id: ${{ secrets.DEVCONTAINER_APP_CLIENT_ID }}
+      app-private-key: ${{ secrets.DEVCONTAINER_APP_PRIVATE_KEY }}
+    with:
+      image-title: Classroom Environment for TypeScript Exams
+      image-description: Classroom Dev Container for TypeScript exams (Debian 13, Node.js, the command ts) with AI features turned off
+      # Increase together with a breaking change (2 = Debian 13)
+      major-version: 2
+      # The image in the FROM line of .devcontainer/Dockerfile
+      upstream-repositories: devcontainer-core
+      update-upstream: ${{ github.event_name == 'workflow_dispatch' && inputs.upstream == true }}
+      # Fast builds: no Go and no Deno in this image
+      absent-commands: go deno
+      force: ${{ inputs.force || false }}
+      bump: ${{ inputs.bump || 'auto' }}
