@@ -96,8 +96,8 @@
 
         // ── Exam Color customization ───────────────────────────────────────────────
         "workbench.colorCustomizations": {
-          "statusBar.background": "#61dafb",
-          "statusBar.foreground": "#15202b"
+          "statusBar.background": "#00a79c",
+          "statusBar.foreground": "#ffffff"
         }
       }
     }
