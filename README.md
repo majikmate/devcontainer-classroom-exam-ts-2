@@ -91,8 +91,8 @@ Add `.devcontainer/devcontainer.json` to the exam (template) repository:
   Enter does not. Still off: word-based suggestions, inline suggestions (ghost
   text), parameter hints, snippets, light bulb.
 - The welcome page and walkthroughs do not open; extension recommendations are
-  off. The folders `.devcontainer`, `.github` and `.vscode` are hidden. The
-  title bar is light blue, so an exam environment is easy to recognize.
+  off. The folders `.devcontainer`, `.github` and `.vscode` are hidden. A thin
+  cyan line beside the selected Activity Bar icon marks the exam environment.
 
 ## Releases
 
