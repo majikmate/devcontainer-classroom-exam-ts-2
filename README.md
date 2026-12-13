@@ -1,8 +1,10 @@
 # devcontainer-classroom-exam-ts
 
 The image for classroom TypeScript exercises and exams, with the command `ts`
-(Node.js). AI features are turned off, so students work without AI help;
-the editor shows IntelliSense suggestions of the language service only.
+(Node.js). AI features are turned off and the GitHub Copilot service is
+blocked in the container, so students work without AI help, even when they
+turn the AI settings on again; the editor shows IntelliSense suggestions of
+the language service only.
 
 **Image:** `ghcr.io/majikmate/devcontainer-classroom-exam-ts:2` · linux/amd64,
 linux/arm64 ·
@@ -15,11 +17,11 @@ linux/arm64 ·
 devcontainer-features                                  Go library of layers, compiled into devcon
   ▼
 devcontainer-core:1                            22:17   Debian 13, devcon, user dev, zsh, SSH server
-├── devcontainer-base:2                        23:17   + go, build-tools, node, ts, deno, prettier
-│   ├── devcontainer-dev:2                     23:57   + github-cli
-│   ├── devcontainer-classroom-web:2           00:07   + html-validate, classroom settings, AI off
-│   └── devcontainer-classroom-web-advanced:2  00:17   + playwright-deps, html-validate, AI on
-└── devcontainer-classroom-exam-ts:2           23:47   + build-tools, node, ts, AI off, IntelliSense on
+└── devcontainer-base:2                        23:17   + go, build-tools, node, ts, deno, prettier
+    ├── devcontainer-classroom-exam-ts:2       23:47   + Copilot service blocked, AI off, IntelliSense on
+    ├── devcontainer-dev:2                     23:57   + github-cli
+    ├── devcontainer-classroom-web:2           00:07   + html-validate, classroom settings, AI off
+    └── devcontainer-classroom-web-advanced:2  00:17   + playwright-deps, html-validate, AI on
 ```
 
 This repository: **devcontainer-classroom-exam-ts**. Nightly checks in UTC.
@@ -52,14 +54,12 @@ Add `.devcontainer/devcontainer.json` to the exam (template) repository:
 
 | Layer | Content | Version |
 | ----- | ------- | ------- |
-| (devcontainer-core) | Debian 13, user `dev`, zsh, locales, git settings, aliases, Pure prompt, SSH server on port 2222 | see [core](https://github.com/majikmate/devcontainer-core#content); Debian release: [`debianPin`](https://github.com/majikmate/devcontainer-core/blob/main/pkg/layers/os.go#L31-L34) |
-| `build-tools` | make, gcc, g++, python3 (for native npm modules) | Debian packages of the Debian release ([`debianPin`](https://github.com/majikmate/devcontainer-core/blob/main/pkg/layers/os.go#L31-L34)) |
-| `node` | nvm, Node.js, npm (no pnpm, no yarn) | Node.js 26.x LTS, the newest LTS release of the line ([`nodePin`, `nodeChannel`](https://github.com/majikmate/devcontainer-features/blob/main/node/node.go#L40-L45)) |
-| `ts` | the command `ts` of [`@nimblescape/typescript`](https://www.npmjs.com/package/@nimblescape/typescript) (checks, compiles and runs TypeScript with tsc and Node.js), Tab completion in zsh and bash, VS Code extension nimblescape TypeScript | newest release ([`tsPin`](https://github.com/majikmate/devcontainer-features/blob/main/ts/ts.go#L35-L38)) |
+| (devcontainer-base) | Debian 13, user `dev`, zsh, SSH server on port 2222 (core); Go, build tools, Node.js, the command `ts`, Deno, Prettier | see [base](https://github.com/majikmate/devcontainer-base#content) |
+| `block-copilot` | script that blocks the GitHub Copilot service in `/etc/hosts` at every container start ([`.devcontainer/block-copilot`](.devcontainer/block-copilot)) | this repository |
 
-- **No Go and no Deno**, for fast build times. The release workflow checks
-  that the commands `go` and `deno` do not exist. Node.js and the build tools
-  are here for the command `ts`.
+- **Everything except the exam settings comes from devcontainer-base.** The
+  command `ts` (`@nimblescape/typescript`) checks, compiles and runs
+  TypeScript with tsc and Node.js.
 - **Versions:** the features decide the lines and channels (Node.js 26, `ts`
   the newest release), not the Dockerfile
   ([rules](https://github.com/majikmate/devcontainer-features#versions)).
@@ -70,20 +70,43 @@ Add `.devcontainer/devcontainer.json` to the exam (template) repository:
 
 - **Extensions:**
   [nimblescape TypeScript](https://marketplace.visualstudio.com/items?itemName=nimblescape.nimblescape-typescript),
-  Prettier, Markdown preview. GitHub Pull Requests, GitHub Actions, Dev
-  Containers and ESLint are removed.
+  Prettier, Markdown preview, and the extensions of devcontainer-base (Go,
+  Deno (turned off), PlantUML, Mindbug, Comment Links, PDF viewer). GitHub
+  Pull Requests, GitHub Actions, Dev Containers and ESLint are removed.
 - **ts:** `ts main.ts` checks `main.ts` with `tsc`, compiles it and runs it
   with Node.js. In the terminals of VS Code, `ts` uses the TypeScript of VS
   Code, so it needs no network. F5 runs a TypeScript file with the debug type
   `ts`.
 - **Formatting:** Prettier formats on save with the standard Prettier style
-  and 2 spaces. The Prettier extension brings its own Prettier.
+  and 2 spaces, with the same Prettier as the terminal (layer `prettier` of
+  devcontainer-base).
 - **AI features are turned off** (`chat.disableAIFeatures`, plus the settings
   for agents, inline suggestions and next edit suggestions).
 
   > Note for students: VS Code also turns off Copilot in your own (local) VS
   > Code after you have used this container. To use Copilot again, set
   > `chat.disableAIFeatures` to `false` in your user settings.
+
+- **The GitHub Copilot service is blocked in the container.** Students can
+  change every VS Code setting, so the settings alone do not stop inline
+  suggestions (ghost text). VS Code runs Copilot in the container, and
+  `onCreateCommand` and `postStartCommand` run
+  [`block-copilot`](.devcontainer/block-copilot), which points the host names
+  of the Copilot service (`*.githubcopilot.com` of the plans individual,
+  business and enterprise, and the Copilot hosts on `githubusercontent.com`)
+  to `0.0.0.0` in `/etc/hosts`. Copilot then gets no suggestions, even when a
+  student turns it on again. GitHub (git, sign-in) stays reachable. Limits:
+  - Students keep `sudo` and can remove the block.
+  - In the desktop VS Code, the setting `remote.extensionKind` can move
+    Copilot to the student's computer, where the block does not apply. The
+    Codespaces web client (in a browser locked to the codespace, for example
+    Safe Exam Browser) cannot run Copilot outside the container.
+  - The setting `http.proxy` can route Copilot around the block.
+  - `/etc/hosts` has no wildcards: a new Copilot host name needs a new
+    line in `block-copilot`.
+
+  A network firewall of the school that blocks `*.githubcopilot.com` closes
+  all of these gaps.
 
 - **IntelliSense suggestions are on, without AI:** the suggestion popup of
   the language service appears as you type in code (not in comments and
@@ -96,12 +119,14 @@ Add `.devcontainer/devcontainer.json` to the exam (template) repository:
 
 ## Releases
 
-- **Nightly check at 23:47 UTC** (01:47 CEST). A new version is released when an input
-  changes: `.devcontainer`, `README.md`, the digest of `devcontainer-core:1`, or the
-  version of a tool (Node.js, `ts`). Pending Debian updates and an age above
-  7 days also lead to a new version.
+- **Nightly check at 23:47 UTC** (01:47 CEST), 30 minutes after
+  devcontainer-base. A new version is released when an input changes:
+  `.devcontainer`, `README.md`, the digest of `devcontainer-base:2`, or the
+  version of a tool. Pending Debian updates and an age above 7 days also lead
+  to a new version.
 - **Manual:** **Actions → Release → Run workflow**. The option `upstream` (on
-  by default) first updates core; `force` releases without a change.
+  by default) first updates devcontainer-base (which first updates core);
+  `force` releases without a change.
 - **Pull requests** build and test both architectures and publish nothing.
 - **Kept versions:** the newest 5 releases and the tags `2`, `2.x` and
   `latest`. Older releases are deleted after every release run, and workflow

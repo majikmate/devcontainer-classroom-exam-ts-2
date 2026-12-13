@@ -1,0 +1,46 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT
+# © 2026 Hannes Stauss (scalarion@nimblescape.com)
+# Licensed under the MIT License. See LICENSE in the repository root for details.
+
+# block-copilot: blocks the GitHub Copilot service in the container, so Copilot
+# shows no inline suggestions (ghost text) and no chat answers, even when a
+# student turns the AI features on again in the settings. VS Code runs Copilot
+# in the container (the Codespaces web client can only run it there), so the
+# host names of the service point to 0.0.0.0 and :: and every request fails.
+# github.com and api.github.com stay reachable (git, sign-in, gh).
+#
+# Docker writes /etc/hosts when the container starts, so devcontainer.json runs
+# this script at onCreateCommand and at postStartCommand. A second run changes
+# nothing.
+set -eu
+
+hosts=/etc/hosts
+marker="# devcontainer-classroom-exam-ts: GitHub Copilot service blocked"
+
+if grep -qxF "$marker" "$hosts"; then
+  exit 0
+fi
+
+# /etc/hosts has no wildcards: the endpoints of the Copilot token (api, proxy,
+# telemetry, origin-tracker, exp) of the plans individual, business and
+# enterprise, the default endpoints, and the older endpoints on
+# githubusercontent.com
+names="githubcopilot.com"
+for plan in "" individual. business. enterprise.; do
+  for service in api proxy telemetry origin-tracker exp; do
+    names="$names $service.${plan}githubcopilot.com"
+  done
+done
+names="$names copilot-proxy.githubusercontent.com"
+names="$names origin-tracker.githubusercontent.com"
+names="$names copilot-telemetry.githubusercontent.com"
+
+# Append (no sed -i): /etc/hosts is a file that Docker mounts into the container
+{
+  echo
+  echo "$marker"
+  for name in $names; do
+    printf '0.0.0.0 %s\n:: %s\n' "$name" "$name"
+  done
+} >>"$hosts"

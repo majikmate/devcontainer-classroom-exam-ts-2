@@ -3,34 +3,39 @@
 // Licensed under the MIT License. See LICENSE in the repository root for details.
 
 // Classroom devcontainer for TypeScript exams (ts with Node.js).
-// devcontainer-core and the layers node and ts add their own settings
-// (user dev, zsh, theme, Markdown preview, git, SSH start, the extension
-// nimblescape TypeScript); this file adds the exam settings. The release
-// workflow writes all of them into the image label devcontainer.metadata.
-// AI features are turned off; only the IntelliSense suggestion popup of the
-// language service remains.
+// Extends ghcr.io/majikmate/devcontainer-base:2 (see .devcontainer/Dockerfile):
+// devcontainer-base, devcontainer-core and the layers add their own settings
+// (user dev, zsh, Prettier formatting, the extension nimblescape TypeScript,
+// SSH start); this file adds the exam settings. The release workflow writes
+// all of them into the image label devcontainer.metadata.
+// AI features are turned off and the GitHub Copilot service is blocked in the
+// container; only the IntelliSense suggestion popup of the language service
+// remains.
 // Documentation: https://github.com/majikmate/devcontainer-classroom-exam-ts-2#readme
 {
   "name": "Classroom Environment for TypeScript Exams",
   "build": {
     "dockerfile": "Dockerfile"
   },
-  // apt in the terminal does not ask questions
-  "containerEnv": {
-    "DEBIAN_FRONTEND": "noninteractive"
-  },
+  // Block the GitHub Copilot service (see .devcontainer/block-copilot), so a
+  // student who turns the AI features on again gets no inline suggestions
+  // (ghost text). Docker writes /etc/hosts at every container start:
+  // onCreateCommand blocks before VS Code connects to a new codespace,
+  // postStartCommand after every restart.
+  "onCreateCommand": "sudo -n /usr/local/sbin/block-copilot",
+  "postStartCommand": "sudo -n /usr/local/sbin/block-copilot",
   "customizations": {
     "vscode": {
       "extensions": [
-        // Formatter (the extension contains its own Prettier)
-        "esbenp.prettier-vscode",
         // Disable extensions that might interfere
         "-github.vscode-pull-request-github",
         "-github.vscode-github-actions",
         "-ms-vscode-remote.remote-containers",
         "-dbaeumer.vscode-eslint"
         // Copilot is not listed here: Copilot Chat is built into VS Code and
-        // cannot be uninstalled. "chat.disableAIFeatures" below turns it off.
+        // cannot be uninstalled. "chat.disableAIFeatures" below turns it off,
+        // and the block of the Copilot service (onCreateCommand) keeps it
+        // without answers when a student turns it on again.
       ],
       "settings": {
         // ── Extensions ────────────────────────────────────────────────────────────
@@ -43,15 +48,6 @@
         // Hide the secondary side bar (chat). VS Code applies this default only
         // the first time a workspace is opened.
         "workbench.secondarySideBar.defaultVisibility": "hidden",
-
-        // ── Formatting: Prettier only, standard Prettier style ───────────────────
-        // Prettier is the default formatter for all languages.
-        "editor.defaultFormatter": "esbenp.prettier-vscode",
-        "editor.formatOnSave": true,
-        // Same indentation as the standard Prettier output
-        "editor.insertSpaces": true,
-        "editor.tabSize": 2,
-        "editor.detectIndentation": false,
 
         // ── Hide config folders from students ─────────────────────────────────────
         "files.exclude": {
@@ -67,6 +63,8 @@
         // Copilot in the student's local VS Code profile as well. To use Copilot
         // again outside the exam, set "chat.disableAIFeatures" to false in the
         // local user settings.
+        // A student can change these settings; the block of the Copilot service
+        // (onCreateCommand) then still keeps the ghost text away.
         "chat.disableAIFeatures": true,
         // Additional layers, in case "chat.disableAIFeatures" is changed
         "chat.agent.enabled": false,
@@ -99,15 +97,7 @@
         // ── Exam Color customization ───────────────────────────────────────────────
         "workbench.colorCustomizations": {
           "statusBar.background": "#61dafb",
-          "statusBar.foreground": "#15202b",
-          "statusBar.noFolderBackground": "#61dafb",
-          "statusBar.noFolderForeground": "#15202b",
-          "statusBar.debuggingBackground": "#61dafb",
-          "statusBar.debuggingForeground": "#15202b",
-          "statusBarItem.remoteBackground": "#61dafb",
-          "statusBarItem.remoteForeground": "#15202b",
-          "statusBarItem.remoteHoverBackground": "#8ae4fc",
-          "statusBarItem.remoteHoverForeground": "#15202b"
+          "statusBar.foreground": "#15202b"
         }
       }
     }

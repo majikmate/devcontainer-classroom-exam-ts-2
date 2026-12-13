@@ -12,17 +12,18 @@ on:
     branches: [main]
     tags: ["v*"]
   pull_request:
-  # Nightly check at 23:47 UTC (01:47 CEST), 90 minutes after devcontainer-core
-  # (22:17 UTC): a new core image or a new Node.js or ts release leads to a
-  # new release
+  # Nightly check at 23:47 UTC (01:47 CEST), 30 minutes after the base image
+  # (23:17 UTC): a new base image (for example with new tool versions) leads to
+  # a new release
   schedule:
     - cron: "47 23 * * *"
-  # Manual check ("Run workflow"): first brings devcontainer-core up to date
-  # (option upstream), then runs the same check as the nightly run
+  # Manual check ("Run workflow"): first brings devcontainer-base and
+  # devcontainer-core up to date (option upstream, chain build), then runs the
+  # same check as the nightly run
   workflow_dispatch:
     inputs:
       upstream:
-        description: First update the upstream images (run the Release workflow of devcontainer-core and wait for it)
+        description: First update the upstream images (devcontainer-base, which first updates devcontainer-core)
         type: boolean
         default: true
       force:
@@ -47,19 +48,17 @@ jobs:
       contents: write
       packages: write
       actions: write
-    # GitHub App that starts the Release workflow of devcontainer-core (manual chain build)
+    # GitHub App that starts the Release workflow of devcontainer-base (manual chain build)
     secrets:
       app-client-id: ${{ secrets.DEVCONTAINER_APP_CLIENT_ID }}
       app-private-key: ${{ secrets.DEVCONTAINER_APP_PRIVATE_KEY }}
     with:
-      image-title: Classroom Environment for TypeScript Exams
-      image-description: Classroom Dev Container for TypeScript exams (Debian 13, Node.js, the command ts) with AI features turned off
-      # Increase together with a breaking change (2 = Debian 13)
+      image-title: DevContainer Classroom Exam TS
+      image-description: Classroom Dev Container for TypeScript exams (Debian 13, Node.js LTS, the command ts, Deno LTS, Go) with AI features turned off and the GitHub Copilot service blocked
+      # Same major version as the base image in .devcontainer/Dockerfile
       major-version: 2
       # The image in the FROM line of .devcontainer/Dockerfile
-      upstream-repositories: devcontainer-core
+      upstream-repositories: devcontainer-base
       update-upstream: ${{ github.event_name == 'workflow_dispatch' && inputs.upstream == true }}
-      # Fast builds: no Go and no Deno in this image
-      absent-commands: go deno
       force: ${{ inputs.force || false }}
       bump: ${{ inputs.bump || 'auto' }}
