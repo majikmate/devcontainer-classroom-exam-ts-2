@@ -1,4 +1,4 @@
-# devcontainer-classroom-exam-ts
+# devcontainer-classroom-exam-ts-2
 
 The image for classroom TypeScript exercises and exams, with the command `ts`
 (Node.js). AI features are turned off and the GitHub Copilot service is
@@ -6,9 +6,9 @@ blocked in the container, so students work without AI help, even when they
 turn the AI settings on again; the editor shows IntelliSense suggestions of
 the language service only.
 
-**Image:** `ghcr.io/majikmate/devcontainer-classroom-exam-ts:2` · linux/amd64,
+**Image:** `ghcr.io/majikmate/devcontainer-classroom-exam-ts-2:2` · linux/amd64,
 linux/arm64 ·
-[release notes](https://github.com/majikmate/devcontainer-classroom-exam-ts/releases)
+[release notes](https://github.com/majikmate/devcontainer-classroom-exam-ts-2/releases)
 
 ## Dependencies
 
@@ -18,20 +18,20 @@ devcontainer-features                                  Go library of layers, com
   ▼
 devcontainer-core:1                            22:17   Debian 13, devcon, user dev, zsh, SSH server
 └── devcontainer-base:2                        23:17   + go, build-tools, node, ts, deno, prettier
-    ├── devcontainer-classroom-exam-ts:2       23:47   + Copilot service blocked, AI off, IntelliSense on
+    ├── devcontainer-classroom-exam-ts-2:2     23:47   + Copilot service blocked, AI off, IntelliSense on
     ├── devcontainer-dev:2                     23:57   + github-cli
     ├── devcontainer-classroom-web:2           00:07   + html-validate, classroom settings, AI off
     └── devcontainer-classroom-web-advanced:2  00:17   + playwright-deps, html-validate, AI on
 ```
 
-This repository: **devcontainer-classroom-exam-ts**. Nightly checks in UTC.
+This repository: **devcontainer-classroom-exam-ts-2**. Nightly checks in UTC.
 Repositories: [core](https://github.com/majikmate/devcontainer-core) ·
 [features](https://github.com/majikmate/devcontainer-features) ·
 [base](https://github.com/majikmate/devcontainer-base) ·
 [dev](https://github.com/majikmate/devcontainer-dev) ·
 [classroom-web](https://github.com/majikmate/devcontainer-classroom-web) ·
 [classroom-web-advanced](https://github.com/majikmate/devcontainer-classroom-web-advanced) ·
-[classroom-exam-ts](https://github.com/majikmate/devcontainer-classroom-exam-ts)
+[classroom-exam-ts-2](https://github.com/majikmate/devcontainer-classroom-exam-ts-2)
 
 ## Use
 
@@ -40,7 +40,7 @@ Add `.devcontainer/devcontainer.json` to the exam (template) repository:
 ```jsonc
 {
   "name": "Exam",
-  "image": "ghcr.io/majikmate/devcontainer-classroom-exam-ts:2",
+  "image": "ghcr.io/majikmate/devcontainer-classroom-exam-ts-2:2",
 }
 ```
 

@@ -2,7 +2,7 @@
 # © 2026 Hannes Stauss (scalarion@nimblescape.com)
 # Licensed under the MIT License. See LICENSE in the repository root for details.
 
-# devcontainer-classroom-exam-ts: the base image with the exam settings and the
+# devcontainer-classroom-exam-ts-2: the base image with the exam settings and the
 # block of the GitHub Copilot service, for TypeScript exams. Everything else
 # comes from devcontainer-base (core, go, build-tools, node, ts, deno,
 # prettier). The settings are in devcontainer.json.

@@ -16,7 +16,7 @@
 set -eu
 
 hosts=/etc/hosts
-marker="# devcontainer-classroom-exam-ts: GitHub Copilot service blocked"
+marker="# devcontainer-classroom-exam-ts-2: GitHub Copilot service blocked"
 
 if grep -qxF "$marker" "$hosts"; then
   exit 0

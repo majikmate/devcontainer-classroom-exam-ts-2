@@ -2,7 +2,7 @@
 # © 2026 Hannes Stauss (scalarion@nimblescape.com)
 # Licensed under the MIT License. See LICENSE in the repository root for details.
 
-# Builds, tests and releases ghcr.io/majikmate/devcontainer-classroom-exam-ts.
+# Builds, tests and releases ghcr.io/majikmate/devcontainer-classroom-exam-ts-2.
 # The logic is in the shared workflow of devcontainer-core:
 # https://github.com/majikmate/devcontainer-core/blob/main/.github/workflows/devcontainer-image.yml
 name: Release
@@ -53,7 +53,7 @@ jobs:
       app-client-id: ${{ secrets.DEVCONTAINER_APP_CLIENT_ID }}
       app-private-key: ${{ secrets.DEVCONTAINER_APP_PRIVATE_KEY }}
     with:
-      image-title: DevContainer Classroom Exam TS
+      image-title: DevContainer Classroom Exam TS-2
       image-description: Classroom Dev Container for TypeScript exams (Debian 13, Node.js LTS, the command ts, Deno LTS, Go) with AI features turned off and the GitHub Copilot service blocked
       # Same major version as the base image in .devcontainer/Dockerfile
       major-version: 2
